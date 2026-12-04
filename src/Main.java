@@ -3,6 +3,7 @@ import model.Item;
 import model.LostItem;
 import model.FoundItem;
 import service.ItemManager;
+import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
@@ -35,5 +36,23 @@ public class Main {
         } else {
             System.out.println("Item not found.");
         }
+
+        System.out.println("\nSearching for 'mob':");
+
+        ArrayList<Item> searchResults =
+                manager.searchByName("mob");
+
+        if (searchResults.isEmpty()) {
+            System.out.println("No matching items found.");
+        } else {
+            for (Item item : searchResults) {
+                System.out.println(
+                        item.getName() + " - " +
+                                item.getItemType()
+                );
+            }
+        }
+
     }
+
 }

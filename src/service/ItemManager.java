@@ -42,5 +42,23 @@ public class ItemManager {
 
         return null;
     }
+
+    // Search items by name
+    public ArrayList<Item> searchByName(String name) {
+
+        ArrayList<Item> results = new ArrayList<>();
+
+        for (Item item : items) {
+
+            if (item.getName().toLowerCase()
+                    .contains(name.toLowerCase())) {
+
+                results.add(item);
+            }
+        }
+
+        return results;
+    }
+
 }
 
