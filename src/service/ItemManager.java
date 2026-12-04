@@ -59,6 +59,58 @@ public class ItemManager {
 
         return results;
     }
+    // Finds possible matches for a lost or found item
+    public ArrayList<Item> findMatchingItems(Item target) {
+
+        ArrayList<Item> matches = new ArrayList<>();
+
+        for (Item item : items) {
+
+            // Skip the same item
+            if (item.getId() == target.getId()) {
+                continue;
+            }
+
+            // Check if the items have opposite types
+            if (!item.getItemType().equals(target.getItemType())) {
+
+                // Compare item names without considering uppercase/lowercase
+                String name1 = item.getName().toLowerCase();
+                String name2 = target.getName().toLowerCase();
+
+                if (name1.contains(name2) || name2.contains(name1)) {
+                    matches.add(item);
+                }
+            }
+        }
+
+        return matches;
+    }
+    // Allows a user to claim a found item
+    public boolean claimItem(int id) {
+
+        Item item = findItemById(id);
+
+        if (item == null) {
+            System.out.println("Item not found.");
+            return false;
+        }
+
+        if (!item.getItemType().equals("FOUND")) {
+            System.out.println("Only found items can be claimed.");
+            return false;
+        }
+
+        if (!item.getStatus().equals("FOUND")) {
+            System.out.println("Item is not available for claiming.");
+            return false;
+        }
+
+        item.setStatus("CLAIMED");
+
+        System.out.println("Item claimed successfully!");
+        return true;
+    }
 
 }
 

@@ -47,10 +47,46 @@ public class Main {
         } else {
             for (Item item : searchResults) {
                 System.out.println(
-                        item.getName() + " - " +
-                                item.getItemType()
+                        item.getName() + " - " + item.getItemType()
                 );
             }
+        }
+        // Test lost and found matching
+        System.out.println("\nMatching items for Wallet:");
+
+        FoundItem matchingFound = new FoundItem(
+                3, "Wallet", "Personal",
+                "Brown leather wallet", "Cafeteria",
+                "2026-12-04", "01900000000", "FOUND"
+        );
+
+        manager.addItem(matchingFound);
+
+        ArrayList<Item> matches =
+                manager.findMatchingItems(lost);
+
+        if (matches.isEmpty()) {
+            System.out.println("No matching items found.");
+        } else {
+            for (Item item : matches) {
+                System.out.println(
+                        "Possible Match: " + item.getName()
+                                + " - " + item.getItemType()
+                );
+            }
+        }
+        // Test claim item functionality
+        System.out.println("\nTesting Claim Functionality:");
+
+        manager.claimItem(3);
+
+        // Display updated item status
+        Item claimedItem = manager.findItemById(3);
+
+        if (claimedItem != null) {
+            System.out.println(
+                    "Updated Status: " + claimedItem.getStatus()
+            );
         }
 
     }
