@@ -88,6 +88,18 @@ public class Main {
                     "Updated Status: " + claimedItem.getStatus()
             );
         }
+        // Test return item functionality
+        System.out.println("\nTesting Return Functionality:");
+
+        manager.markAsReturned(3);
+
+        Item returnedItem = manager.findItemById(3);
+
+        if (returnedItem != null) {
+            System.out.println(
+                    "Updated Status: " + returnedItem.getStatus()
+            );
+        }
 
     }
 

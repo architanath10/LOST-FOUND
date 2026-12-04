@@ -111,6 +111,26 @@ public class ItemManager {
         System.out.println("Item claimed successfully!");
         return true;
     }
+    // Marks a claimed item as returned
+    public boolean markAsReturned(int id) {
+
+        Item item = findItemById(id);
+
+        if (item == null) {
+            System.out.println("Item not found.");
+            return false;
+        }
+
+        if (!item.getStatus().equals("CLAIMED")) {
+            System.out.println("Item must be claimed first.");
+            return false;
+        }
+
+        item.setStatus("RETURNED");
+
+        System.out.println("Item returned successfully!");
+        return true;
+    }
 
 }
 
