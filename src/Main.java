@@ -100,7 +100,21 @@ public class Main {
                     "Updated Status: " + returnedItem.getStatus()
             );
         }
+        // Test file handling functionality
+        System.out.println("\nTesting File Handling:");
 
+        // Save all items
+        manager.saveAllItems();
+
+        // Create a new manager to test loading
+        ItemManager newManager = new ItemManager();
+
+        // Load saved items
+        newManager.loadAllItems();
+
+        // Display loaded items
+        System.out.println("\nItems Loaded From File:");
+        newManager.displayItems();
     }
 
 }

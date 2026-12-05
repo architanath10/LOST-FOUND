@@ -2,6 +2,7 @@
 package service;
 
 import model.Item;
+import storage.FileManager;
 import java.util.ArrayList;
 
 public class ItemManager {
@@ -132,5 +133,22 @@ public class ItemManager {
         return true;
     }
 
+    // Saves all items into a file
+    public void saveAllItems() {
+
+        FileManager fileManager = new FileManager();
+
+        fileManager.saveItems(items);
+    }
+
+    // Loads items from a file
+    public void loadAllItems() {
+
+        FileManager fileManager = new FileManager();
+
+        items.clear();
+
+        items.addAll(fileManager.loadItems());
+    }
 }
 
