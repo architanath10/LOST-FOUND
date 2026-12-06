@@ -150,5 +150,21 @@ public class ItemManager {
 
         items.addAll(fileManager.loadItems());
     }
+    // Generates a new ID for the next item
+    public int getNextId() {
+        int maxId = 0;
+
+        for (Item item : items) {
+            if (item.getId() > maxId) {
+                maxId = item.getId();
+            }
+        }
+
+        return maxId + 1;
+    }
+    // Returns all items for displaying in the table
+    public ArrayList<Item> getAllItems() {
+        return new ArrayList<>(items);
+    }
 }
 
