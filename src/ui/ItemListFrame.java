@@ -5,6 +5,7 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.regex.Pattern;
 
 import model.Item;
@@ -103,14 +104,19 @@ public class ItemListFrame extends JFrame {
         // Claim and Return buttons
         JButton claimButton = new JButton("Claim Selected Item");
         JButton returnButton = new JButton("Mark as Returned");
+        // Button to find possible matching items
+        JButton matchButton = new JButton("Find Matching Items");
 
         claimButton.addActionListener(e -> claimSelectedItem());
 
         returnButton.addActionListener(e -> returnSelectedItem());
+        matchButton.addActionListener(e -> showMatchingItems());
 
         JPanel actionPanel = new JPanel();
+
         actionPanel.add(claimButton);
         actionPanel.add(returnButton);
+        actionPanel.add(matchButton);
 
         // Add components to frame
         add(topPanel, BorderLayout.NORTH);
@@ -265,5 +271,85 @@ public class ItemListFrame extends JFrame {
 
             loadItems();
         }
+    }
+    // Finds possible matches for a selected Lost Item
+    private void showMatchingItems() {
+
+        Integer id = getSelectedItemId();
+
+        if (id == null) {
+            return;
+        }
+
+        Item selectedItem = manager.findItemById(id);
+
+        // Matching is performed for Lost Items only
+        if (!"LOST".equalsIgnoreCase(selectedItem.getItemType())) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a Lost Item to find matching items."
+            );
+
+            return;
+        }
+
+        // Find possible matching items
+        ArrayList<Item> matches =
+                manager.findMatchingItems(selectedItem);
+
+        if (matches.isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No matching Found Items were found."
+            );
+
+            return;
+        }
+
+        // Create a table for matching items
+        String[] columns = {
+                "ID", "Name", "Category",
+                "Location", "Date", "Status"
+        };
+
+        DefaultTableModel matchModel =
+                new DefaultTableModel(columns, 0) {
+
+                    @Override
+                    public boolean isCellEditable(int row, int column) {
+                        return false;
+                    }
+                };
+
+        // Add matching items to the table
+        for (Item item : matches) {
+
+            Object[] row = {
+                    item.getId(),
+                    item.getName(),
+                    item.getCategory(),
+                    item.getLocation(),
+                    item.getDate(),
+                    item.getStatus()
+            };
+
+            matchModel.addRow(row);
+        }
+
+        JTable matchTable = new JTable(matchModel);
+        matchTable.setRowHeight(28);
+
+        // Display matching items in a new window
+        JFrame matchFrame = new JFrame("Possible Matching Items");
+
+        matchFrame.setSize(800, 350);
+        matchFrame.setLocationRelativeTo(this);
+        matchFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+        matchFrame.add(new JScrollPane(matchTable));
+
+        matchFrame.setVisible(true);
     }
 }
