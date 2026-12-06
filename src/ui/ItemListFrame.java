@@ -2,8 +2,11 @@
 package ui;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableRowSorter;
+
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.regex.Pattern;
@@ -19,55 +22,49 @@ public class ItemListFrame extends JFrame {
     private JTextField searchField;
     private JTable itemTable;
 
+    private final Color DARK_BLUE = new Color(24, 40, 75);
+    private final Color ACCENT_BLUE = new Color(47, 107, 255);
+    private final Color BACKGROUND = new Color(244, 247, 252);
+
     public ItemListFrame(ItemManager manager) {
 
         this.manager = manager;
 
         setTitle("All Lost & Found Items");
-        setSize(1100, 550);
+        setSize(1100, 600);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setLayout(new BorderLayout(10, 10));
+
+        JPanel mainPanel = new JPanel(new BorderLayout(15, 15));
+        mainPanel.setBackground(BACKGROUND);
+        mainPanel.setBorder(new EmptyBorder(20, 25, 20, 25));
 
         // Heading
-        JLabel heading = new JLabel(
-                "All Reported Items",
-                SwingConstants.CENTER
+        JPanel headingPanel = new JPanel();
+        headingPanel.setLayout(new BoxLayout(headingPanel, BoxLayout.Y_AXIS));
+        headingPanel.setBackground(BACKGROUND);
+
+        JLabel heading = new JLabel("All Reported Items");
+        heading.setFont(new Font("Arial", Font.BOLD, 26));
+        heading.setForeground(DARK_BLUE);
+
+        JLabel subtitle = new JLabel(
+                "Browse, search and manage lost and found belongings."
         );
 
-        heading.setFont(new Font("Arial", Font.BOLD, 24));
+        subtitle.setFont(new Font("Arial", Font.PLAIN, 14));
+        subtitle.setForeground(Color.GRAY);
 
-        // Table columns
-        String[] columns = {
-                "ID", "Name", "Type", "Category",
-                "Location", "Date", "Status"
-        };
+        headingPanel.add(heading);
+        headingPanel.add(Box.createVerticalStrut(5));
+        headingPanel.add(subtitle);
 
-        // Create non-editable table
-        tableModel = new DefaultTableModel(columns, 0) {
+        // Search field and buttons
+        searchField = new JTextField(22);
 
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        itemTable = new JTable(tableModel);
-        itemTable.setRowHeight(28);
-        itemTable.setSelectionMode(
-                ListSelectionModel.SINGLE_SELECTION
-        );
-
-        // Enable sorting and filtering
-        sorter = new TableRowSorter<>(tableModel);
-        itemTable.setRowSorter(sorter);
-
-        // Search components
-        searchField = new JTextField(20);
-
-        JButton searchButton = new JButton("Search");
-        JButton clearButton = new JButton("Clear");
-        JButton refreshButton = new JButton("Refresh");
+        JButton searchButton = createButton("Search", ACCENT_BLUE);
+        JButton clearButton = createButton("Clear", new Color(100, 116, 139));
+        JButton refreshButton = createButton("Refresh", DARK_BLUE);
 
         searchButton.addActionListener(e -> filterItems());
 
@@ -80,50 +77,170 @@ public class ItemListFrame extends JFrame {
 
         refreshButton.addActionListener(e -> loadItems());
 
-        // Search panel
-        JPanel searchPanel = new JPanel(
-                new FlowLayout(FlowLayout.CENTER)
-        );
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
+        searchPanel.setBackground(BACKGROUND);
 
-        searchPanel.add(new JLabel("Search Item:"));
+        searchPanel.add(new JLabel("Search:"));
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
         searchPanel.add(clearButton);
         searchPanel.add(refreshButton);
 
-        // Top panel
-        JPanel topPanel = new JPanel(new BorderLayout());
+        JPanel topPanel = new JPanel(new BorderLayout(10, 10));
+        topPanel.setBackground(BACKGROUND);
 
-        topPanel.setBorder(
-                BorderFactory.createEmptyBorder(15, 15, 10, 15)
-        );
-
-        topPanel.add(heading, BorderLayout.NORTH);
+        topPanel.add(headingPanel, BorderLayout.NORTH);
         topPanel.add(searchPanel, BorderLayout.SOUTH);
 
-        // Claim and Return buttons
-        JButton claimButton = new JButton("Claim Selected Item");
-        JButton returnButton = new JButton("Mark as Returned");
-        // Button to find possible matching items
-        JButton matchButton = new JButton("Find Matching Items");
+        // Table columns
+        String[] columns = {
+                "ID", "Name", "Type", "Category",
+                "Location", "Date", "Status"
+        };
+
+        tableModel = new DefaultTableModel(columns, 0) {
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        itemTable = new JTable(tableModel);
+
+        itemTable.setRowHeight(32);
+        itemTable.setFont(new Font("Arial", Font.PLAIN, 13));
+        itemTable.setSelectionMode(
+                ListSelectionModel.SINGLE_SELECTION
+        );
+
+        itemTable.setFillsViewportHeight(true);
+        itemTable.setGridColor(new Color(225, 230, 240));
+
+        // Style table header
+        itemTable.getTableHeader().setFont(
+                new Font("Arial", Font.BOLD, 14)
+        );
+
+        itemTable.getTableHeader().setBackground(DARK_BLUE);
+        itemTable.getTableHeader().setForeground(Color.WHITE);
+        itemTable.getTableHeader().setPreferredSize(
+                new Dimension(100, 38)
+        );
+
+        // Enable sorting and filtering
+        sorter = new TableRowSorter<>(tableModel);
+        itemTable.setRowSorter(sorter);
+
+        // Set column widths
+        itemTable.getColumnModel().getColumn(0).setPreferredWidth(45);
+        itemTable.getColumnModel().getColumn(1).setPreferredWidth(150);
+        itemTable.getColumnModel().getColumn(2).setPreferredWidth(80);
+        itemTable.getColumnModel().getColumn(3).setPreferredWidth(110);
+        itemTable.getColumnModel().getColumn(4).setPreferredWidth(140);
+        itemTable.getColumnModel().getColumn(5).setPreferredWidth(100);
+        itemTable.getColumnModel().getColumn(6).setPreferredWidth(100);
+
+        // Color-code the Status column
+        itemTable.getColumnModel().getColumn(6).setCellRenderer(
+                new DefaultTableCellRenderer() {
+
+                    @Override
+                    public Component getTableCellRendererComponent(
+                            JTable table,
+                            Object value,
+                            boolean isSelected,
+                            boolean hasFocus,
+                            int row,
+                            int column
+                    ) {
+
+                        Component cell = super.getTableCellRendererComponent(
+                                table, value, isSelected, hasFocus, row, column
+                        );
+
+                        if (!isSelected) {
+
+                            String status = value.toString();
+
+                            if (status.equalsIgnoreCase("FOUND")) {
+                                cell.setForeground(new Color(22, 130, 70));
+
+                            } else if (status.equalsIgnoreCase("CLAIMED")) {
+                                cell.setForeground(new Color(210, 130, 20));
+
+                            } else if (status.equalsIgnoreCase("RETURNED")) {
+                                cell.setForeground(new Color(47, 107, 255));
+
+                            } else {
+                                cell.setForeground(new Color(190, 55, 55));
+                            }
+
+                        } else {
+                            cell.setForeground(table.getSelectionForeground());
+                        }
+
+                        setHorizontalAlignment(SwingConstants.CENTER);
+                        return cell;
+                    }
+                }
+        );
+
+        JScrollPane scrollPane = new JScrollPane(itemTable);
+        scrollPane.setBorder(
+                BorderFactory.createLineBorder(new Color(220, 225, 235))
+        );
+
+        // Action buttons
+        JButton claimButton = createButton(
+                "Claim Selected Item", new Color(22, 130, 70)
+        );
+
+        JButton returnButton = createButton(
+                "Mark as Returned", new Color(47, 107, 255)
+        );
+
+        JButton matchButton = createButton(
+                "Find Matching Items", new Color(125, 75, 190)
+        );
 
         claimButton.addActionListener(e -> claimSelectedItem());
-
         returnButton.addActionListener(e -> returnSelectedItem());
         matchButton.addActionListener(e -> showMatchingItems());
 
-        JPanel actionPanel = new JPanel();
+        JPanel actionPanel = new JPanel(
+                new FlowLayout(FlowLayout.CENTER, 12, 5)
+        );
+
+        actionPanel.setBackground(BACKGROUND);
 
         actionPanel.add(claimButton);
         actionPanel.add(returnButton);
         actionPanel.add(matchButton);
 
-        // Add components to frame
-        add(topPanel, BorderLayout.NORTH);
-        add(new JScrollPane(itemTable), BorderLayout.CENTER);
-        add(actionPanel, BorderLayout.SOUTH);
+        mainPanel.add(topPanel, BorderLayout.NORTH);
+        mainPanel.add(scrollPane, BorderLayout.CENTER);
+        mainPanel.add(actionPanel, BorderLayout.SOUTH);
 
+        add(mainPanel);
+
+        // Load data into table
         loadItems();
+    }
+
+    // Creates styled buttons
+    private JButton createButton(String text, Color color) {
+
+        JButton button = new JButton(text);
+
+        button.setFont(new Font("Arial", Font.BOLD, 12));
+        button.setBackground(color);
+        button.setForeground(Color.WHITE);
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        return button;
     }
 
     // Search across all table columns
@@ -132,11 +249,8 @@ public class ItemListFrame extends JFrame {
         String text = searchField.getText().trim();
 
         if (text.isEmpty()) {
-
             sorter.setRowFilter(null);
-
         } else {
-
             sorter.setRowFilter(
                     RowFilter.regexFilter(
                             "(?i)" + Pattern.quote(text)
@@ -145,7 +259,7 @@ public class ItemListFrame extends JFrame {
         }
     }
 
-    // Load items into the table
+    // Load all items into the table
     private void loadItems() {
 
         tableModel.setRowCount(0);
@@ -166,7 +280,7 @@ public class ItemListFrame extends JFrame {
         }
     }
 
-    // Get the ID of the selected item
+    // Get selected item ID
     private Integer getSelectedItemId() {
 
         int selectedRow = itemTable.getSelectedRow();
@@ -181,7 +295,6 @@ public class ItemListFrame extends JFrame {
             return null;
         }
 
-        // Convert view row to model row because sorting is enabled
         int modelRow = itemTable.convertRowIndexToModel(selectedRow);
 
         return Integer.parseInt(
@@ -200,29 +313,34 @@ public class ItemListFrame extends JFrame {
 
         Item item = manager.findItemById(id);
 
-        if (!"FOUND".equalsIgnoreCase(item.getItemType())) {
+        if (item == null) {
+            return;
+        }
+
+        if (!"FOUND".equalsIgnoreCase(item.getItemType())
+                || !"FOUND".equalsIgnoreCase(item.getStatus())) {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Only Found Items can be claimed."
+                    "Only available Found Items can be claimed."
             );
 
             return;
         }
 
-        if (!"FOUND".equalsIgnoreCase(item.getStatus())) {
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Do you want to claim this item?",
+                "Confirm Claim",
+                JOptionPane.YES_NO_OPTION
+        );
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "This item is not available for claiming."
-            );
-
+        if (choice != JOptionPane.YES_OPTION) {
             return;
         }
 
         manager.claimItem(id);
 
-        // Check whether the claim was successful
         if ("CLAIMED".equalsIgnoreCase(item.getStatus())) {
 
             manager.saveAllItems();
@@ -247,6 +365,10 @@ public class ItemListFrame extends JFrame {
 
         Item item = manager.findItemById(id);
 
+        if (item == null) {
+            return;
+        }
+
         if (!"CLAIMED".equalsIgnoreCase(item.getStatus())) {
 
             JOptionPane.showMessageDialog(
@@ -257,9 +379,19 @@ public class ItemListFrame extends JFrame {
             return;
         }
 
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Mark this item as returned?",
+                "Confirm Return",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (choice != JOptionPane.YES_OPTION) {
+            return;
+        }
+
         manager.markAsReturned(id);
 
-        // Check whether the return was successful
         if ("RETURNED".equalsIgnoreCase(item.getStatus())) {
 
             manager.saveAllItems();
@@ -272,7 +404,8 @@ public class ItemListFrame extends JFrame {
             loadItems();
         }
     }
-    // Finds possible matches for a selected Lost Item
+
+    // Find possible matching items
     private void showMatchingItems() {
 
         Integer id = getSelectedItemId();
@@ -283,7 +416,10 @@ public class ItemListFrame extends JFrame {
 
         Item selectedItem = manager.findItemById(id);
 
-        // Matching is performed for Lost Items only
+        if (selectedItem == null) {
+            return;
+        }
+
         if (!"LOST".equalsIgnoreCase(selectedItem.getItemType())) {
 
             JOptionPane.showMessageDialog(
@@ -294,7 +430,6 @@ public class ItemListFrame extends JFrame {
             return;
         }
 
-        // Find possible matching items
         ArrayList<Item> matches =
                 manager.findMatchingItems(selectedItem);
 
@@ -308,7 +443,6 @@ public class ItemListFrame extends JFrame {
             return;
         }
 
-        // Create a table for matching items
         String[] columns = {
                 "ID", "Name", "Category",
                 "Location", "Date", "Status"
@@ -323,7 +457,6 @@ public class ItemListFrame extends JFrame {
                     }
                 };
 
-        // Add matching items to the table
         for (Item item : matches) {
 
             Object[] row = {
@@ -339,9 +472,8 @@ public class ItemListFrame extends JFrame {
         }
 
         JTable matchTable = new JTable(matchModel);
-        matchTable.setRowHeight(28);
+        matchTable.setRowHeight(30);
 
-        // Display matching items in a new window
         JFrame matchFrame = new JFrame("Possible Matching Items");
 
         matchFrame.setSize(800, 350);
@@ -349,7 +481,6 @@ public class ItemListFrame extends JFrame {
         matchFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         matchFrame.add(new JScrollPane(matchTable));
-
         matchFrame.setVisible(true);
     }
 }

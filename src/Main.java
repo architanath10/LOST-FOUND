@@ -7,15 +7,18 @@ public class Main {
 
     public static void main(String[] args) {
 
-        // Create manager and load previously saved items
+        // Create the ItemManager
         ItemManager manager = new ItemManager();
+
+        // Load previously saved items
         manager.loadAllItems();
 
-        // Launch the GUI
+        // Launch the GUI Dashboard
         SwingUtilities.invokeLater(() -> {
+
             MainFrame frame = new MainFrame(manager);
             frame.setVisible(true);
+
         });
     }
 }
-
