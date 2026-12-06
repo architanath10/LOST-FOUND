@@ -2,64 +2,198 @@
 package ui;
 
 import javax.swing.*;
+import javax.swing.border.*;
 import java.awt.*;
+
 import service.ItemManager;
 
 public class MainFrame extends JFrame {
 
-    // Shared ItemManager for the application
     private ItemManager manager;
+
+    // Application colors
+    private final Color DARK_BLUE = new Color(24, 40, 75);
+    private final Color ACCENT_BLUE = new Color(47, 107, 255);
+    private final Color BACKGROUND = new Color(244, 247, 252);
+    private final Color TEXT_COLOR = new Color(45, 55, 72);
 
     public MainFrame(ItemManager manager) {
 
         this.manager = manager;
 
         setTitle("Lost & Found Management System");
-        setSize(900, 600);
+        setSize(950, 650);
+        setMinimumSize(new Dimension(800, 550));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+
+        getContentPane().setBackground(BACKGROUND);
         setLayout(new BorderLayout());
 
-        JLabel heading = new JLabel(
-                "Lost & Found Management System",
-                SwingConstants.CENTER
+        // Create the top header
+        JPanel header = new JPanel();
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        header.setBackground(DARK_BLUE);
+        header.setBorder(
+                new EmptyBorder(30, 40, 30, 40)
         );
 
-        heading.setFont(new Font("Arial", Font.BOLD, 26));
-        add(heading, BorderLayout.NORTH);
+        JLabel title = new JLabel("Campus Lost & Found");
+        title.setFont(new Font("Arial", Font.BOLD, 30));
+        title.setForeground(Color.WHITE);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel buttonPanel = new JPanel(
+        JLabel subtitle = new JLabel(
+                "A simple way to report and track lost belongings."
+        );
+        subtitle.setFont(new Font("Arial", Font.PLAIN, 15));
+        subtitle.setForeground(new Color(220, 230, 245));
+        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        header.add(title);
+        header.add(Box.createVerticalStrut(10));
+        header.add(subtitle);
+
+        add(header, BorderLayout.NORTH);
+
+        // Main content panel
+        JPanel content = new JPanel(new BorderLayout(15, 20));
+        content.setBackground(BACKGROUND);
+        content.setBorder(
+                new EmptyBorder(30, 40, 25, 40)
+        );
+
+        JLabel sectionTitle = new JLabel(
+                "What would you like to do?"
+        );
+
+        sectionTitle.setFont(
+                new Font("Arial", Font.BOLD, 22)
+        );
+        sectionTitle.setForeground(TEXT_COLOR);
+
+        // Feature cards
+        JPanel cardsPanel = new JPanel(
                 new GridLayout(2, 2, 20, 20)
         );
 
-        buttonPanel.setBorder(
-                BorderFactory.createEmptyBorder(80, 100, 80, 100)
+        cardsPanel.setBackground(BACKGROUND);
+
+        cardsPanel.add(createFeatureCard(
+                "Report Lost Item",
+                "Report an item that you have lost on campus.",
+                "Report Lost",
+                () -> new ReportItemForm(manager, "LOST").setVisible(true)
+        ));
+
+        cardsPanel.add(createFeatureCard(
+                "Report Found Item",
+                "Report an item that you have found on campus.",
+                "Report Found",
+                () -> new ReportItemForm(manager, "FOUND").setVisible(true)
+        ));
+
+        cardsPanel.add(createFeatureCard(
+                "View All Items",
+                "Browse reported lost and found belongings.",
+                "View Items",
+                () -> new ItemListFrame(manager).setVisible(true)
+        ));
+
+        cardsPanel.add(createFeatureCard(
+                "Search Items",
+                "Search reports by name, location or category.",
+                "Search Now",
+                () -> new ItemListFrame(manager).setVisible(true)
+        ));
+
+        content.add(sectionTitle, BorderLayout.NORTH);
+        content.add(cardsPanel, BorderLayout.CENTER);
+
+        add(content, BorderLayout.CENTER);
+
+        // Footer
+        JLabel footer = new JLabel(
+                "Lost & Found Management System | University Campus"
         );
 
-        JButton lostButton = new JButton("Report Lost Item");
-        JButton foundButton = new JButton("Report Found Item");
-        JButton viewButton = new JButton("View All Items");
-        JButton searchButton = new JButton("Search Items");
+        footer.setFont(new Font("Arial", Font.PLAIN, 12));
+        footer.setForeground(Color.GRAY);
+        footer.setHorizontalAlignment(SwingConstants.CENTER);
+        footer.setBorder(
+                new EmptyBorder(10, 10, 18, 10)
+        );
 
-        // Open the Lost Item form
-        lostButton.addActionListener(e -> {
-            new ReportItemForm(manager, "LOST").setVisible(true);
-        });
+        add(footer, BorderLayout.SOUTH);
+    }
 
-        // Open the Found Item form
-        foundButton.addActionListener(e -> {
-            new ReportItemForm(manager, "FOUND").setVisible(true);
-        });
-        // Open the All Items table
-        viewButton.addActionListener(e -> {
-            new ItemListFrame(manager).setVisible(true);
-        });
+    // Creates a reusable feature card
+    private JPanel createFeatureCard(
+            String heading,
+            String description,
+            String buttonText,
+            Runnable action
+    ) {
 
-        buttonPanel.add(lostButton);
-        buttonPanel.add(foundButton);
-        buttonPanel.add(viewButton);
-        buttonPanel.add(searchButton);
+        JPanel card = new JPanel(new BorderLayout(10, 15));
 
-        add(buttonPanel, BorderLayout.CENTER);
+        card.setBackground(Color.WHITE);
+
+        card.setBorder(
+                new CompoundBorder(
+                        new LineBorder(new Color(225, 230, 240), 1, true),
+                        new EmptyBorder(20, 20, 20, 20)
+                )
+        );
+
+        JLabel cardTitle = new JLabel(heading);
+        cardTitle.setFont(
+                new Font("Arial", Font.BOLD, 19)
+        );
+        cardTitle.setForeground(TEXT_COLOR);
+
+        JLabel cardDescription = new JLabel(
+                "<html><div style='width:260px;'>"
+                        + description +
+                        "</div></html>"
+        );
+
+        cardDescription.setFont(
+                new Font("Arial", Font.PLAIN, 13)
+        );
+        cardDescription.setForeground(Color.DARK_GRAY);
+
+        JButton actionButton = new JButton(buttonText);
+
+        actionButton.setFont(
+                new Font("Arial", Font.BOLD, 13)
+        );
+
+        actionButton.setBackground(ACCENT_BLUE);
+        actionButton.setForeground(Color.WHITE);
+        actionButton.setFocusPainted(false);
+        actionButton.setBorderPainted(false);
+        actionButton.setCursor(
+                new Cursor(Cursor.HAND_CURSOR)
+        );
+
+        actionButton.setPreferredSize(
+                new Dimension(130, 38)
+        );
+
+        actionButton.addActionListener(e -> action.run());
+
+        JPanel textPanel = new JPanel();
+        textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
+        textPanel.setBackground(Color.WHITE);
+
+        textPanel.add(cardTitle);
+        textPanel.add(Box.createVerticalStrut(12));
+        textPanel.add(cardDescription);
+
+        card.add(textPanel, BorderLayout.CENTER);
+        card.add(actionButton, BorderLayout.SOUTH);
+
+        return card;
     }
 }
