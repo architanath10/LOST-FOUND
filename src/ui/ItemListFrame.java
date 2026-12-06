@@ -406,6 +406,7 @@ public class ItemListFrame extends JFrame {
     }
 
     // Find possible matching items
+    // Displays possible matching items in a styled window
     private void showMatchingItems() {
 
         Integer id = getSelectedItemId();
@@ -420,6 +421,7 @@ public class ItemListFrame extends JFrame {
             return;
         }
 
+        // Matching is available for Lost Items only
         if (!"LOST".equalsIgnoreCase(selectedItem.getItemType())) {
 
             JOptionPane.showMessageDialog(
@@ -430,6 +432,7 @@ public class ItemListFrame extends JFrame {
             return;
         }
 
+        // Find possible matches
         ArrayList<Item> matches =
                 manager.findMatchingItems(selectedItem);
 
@@ -443,6 +446,41 @@ public class ItemListFrame extends JFrame {
             return;
         }
 
+        // Create matching results window
+        JFrame matchFrame = new JFrame("Matching Results");
+
+        matchFrame.setSize(850, 450);
+        matchFrame.setLocationRelativeTo(this);
+        matchFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        matchFrame.setLayout(new BorderLayout());
+
+        Color darkBlue = new Color(24, 40, 75);
+        Color background = new Color(244, 247, 252);
+
+        // Header section
+        JPanel header = new JPanel();
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        header.setBackground(darkBlue);
+        header.setBorder(new EmptyBorder(22, 30, 22, 30));
+
+        JLabel title = new JLabel("Possible Matching Items");
+
+        title.setFont(new Font("Arial", Font.BOLD, 24));
+        title.setForeground(Color.WHITE);
+
+        JLabel subtitle = new JLabel(
+                "Possible matches for your lost item: "
+                        + selectedItem.getName()
+        );
+
+        subtitle.setFont(new Font("Arial", Font.PLAIN, 14));
+        subtitle.setForeground(new Color(220, 230, 245));
+
+        header.add(title);
+        header.add(Box.createVerticalStrut(8));
+        header.add(subtitle);
+
+        // Table columns
         String[] columns = {
                 "ID", "Name", "Category",
                 "Location", "Date", "Status"
@@ -457,6 +495,7 @@ public class ItemListFrame extends JFrame {
                     }
                 };
 
+        // Add matching items to the table
         for (Item item : matches) {
 
             Object[] row = {
@@ -472,15 +511,70 @@ public class ItemListFrame extends JFrame {
         }
 
         JTable matchTable = new JTable(matchModel);
-        matchTable.setRowHeight(30);
 
-        JFrame matchFrame = new JFrame("Possible Matching Items");
+        matchTable.setRowHeight(32);
+        matchTable.setFont(new Font("Arial", Font.PLAIN, 13));
+        matchTable.setFillsViewportHeight(true);
+        matchTable.setGridColor(new Color(225, 230, 240));
 
-        matchFrame.setSize(800, 350);
-        matchFrame.setLocationRelativeTo(this);
-        matchFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        // Style table header
+        matchTable.getTableHeader().setFont(
+                new Font("Arial", Font.BOLD, 14)
+        );
 
-        matchFrame.add(new JScrollPane(matchTable));
+        matchTable.getTableHeader().setBackground(darkBlue);
+        matchTable.getTableHeader().setForeground(Color.WHITE);
+
+        matchTable.getTableHeader().setPreferredSize(
+                new Dimension(100, 38)
+        );
+
+        // Matching count
+        JLabel resultCount = new JLabel(
+                "  " + matches.size() + " possible matching item(s) found."
+        );
+
+        resultCount.setFont(new Font("Arial", Font.BOLD, 13));
+        resultCount.setForeground(darkBlue);
+        resultCount.setBorder(new EmptyBorder(12, 15, 12, 15));
+
+        // Main content
+        JPanel content = new JPanel(new BorderLayout());
+        content.setBackground(background);
+        content.setBorder(new EmptyBorder(20, 25, 15, 25));
+
+        content.add(new JScrollPane(matchTable), BorderLayout.CENTER);
+
+        // Close button
+        JButton closeButton = new JButton("Close");
+
+        closeButton.setFont(new Font("Arial", Font.BOLD, 13));
+        closeButton.setBackground(darkBlue);
+        closeButton.setForeground(Color.WHITE);
+        closeButton.setFocusPainted(false);
+        closeButton.setBorderPainted(false);
+        closeButton.setPreferredSize(new Dimension(110, 38));
+
+        closeButton.addActionListener(e -> matchFrame.dispose());
+
+        JPanel buttonPanel = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT)
+        );
+
+        buttonPanel.setBackground(background);
+        buttonPanel.add(closeButton);
+
+        JPanel bottomPanel = new JPanel(new BorderLayout());
+        bottomPanel.setBackground(background);
+        bottomPanel.add(resultCount, BorderLayout.CENTER);
+        bottomPanel.add(buttonPanel, BorderLayout.EAST);
+
+        // Add components to window
+        matchFrame.add(header, BorderLayout.NORTH);
+        matchFrame.add(content, BorderLayout.CENTER);
+        matchFrame.add(bottomPanel, BorderLayout.SOUTH);
+
         matchFrame.setVisible(true);
     }
+
 }
