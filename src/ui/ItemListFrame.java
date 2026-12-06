@@ -16,13 +16,14 @@ public class ItemListFrame extends JFrame {
     private DefaultTableModel tableModel;
     private TableRowSorter<DefaultTableModel> sorter;
     private JTextField searchField;
+    private JTable itemTable;
 
     public ItemListFrame(ItemManager manager) {
 
         this.manager = manager;
 
         setTitle("All Lost & Found Items");
-        setSize(1000, 500);
+        setSize(1100, 550);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout(10, 10));
@@ -41,7 +42,7 @@ public class ItemListFrame extends JFrame {
                 "Location", "Date", "Status"
         };
 
-        // Create a non-editable table model
+        // Create non-editable table
         tableModel = new DefaultTableModel(columns, 0) {
 
             @Override
@@ -50,37 +51,32 @@ public class ItemListFrame extends JFrame {
             }
         };
 
-        JTable itemTable = new JTable(tableModel);
-
+        itemTable = new JTable(tableModel);
         itemTable.setRowHeight(28);
         itemTable.setSelectionMode(
                 ListSelectionModel.SINGLE_SELECTION
         );
 
-        // Enable table sorting and filtering
+        // Enable sorting and filtering
         sorter = new TableRowSorter<>(tableModel);
         itemTable.setRowSorter(sorter);
 
-        // Search field
+        // Search components
         searchField = new JTextField(20);
 
         JButton searchButton = new JButton("Search");
         JButton clearButton = new JButton("Clear");
         JButton refreshButton = new JButton("Refresh");
 
-        // Search button action
         searchButton.addActionListener(e -> filterItems());
 
-        // Press Enter to search
         searchField.addActionListener(e -> filterItems());
 
-        // Clear search
         clearButton.addActionListener(e -> {
             searchField.setText("");
             sorter.setRowFilter(null);
         });
 
-        // Refresh table
         refreshButton.addActionListener(e -> loadItems());
 
         // Search panel
@@ -104,15 +100,27 @@ public class ItemListFrame extends JFrame {
         topPanel.add(heading, BorderLayout.NORTH);
         topPanel.add(searchPanel, BorderLayout.SOUTH);
 
+        // Claim and Return buttons
+        JButton claimButton = new JButton("Claim Selected Item");
+        JButton returnButton = new JButton("Mark as Returned");
+
+        claimButton.addActionListener(e -> claimSelectedItem());
+
+        returnButton.addActionListener(e -> returnSelectedItem());
+
+        JPanel actionPanel = new JPanel();
+        actionPanel.add(claimButton);
+        actionPanel.add(returnButton);
+
         // Add components to frame
         add(topPanel, BorderLayout.NORTH);
         add(new JScrollPane(itemTable), BorderLayout.CENTER);
+        add(actionPanel, BorderLayout.SOUTH);
 
-        // Load items when window opens
         loadItems();
     }
 
-    // Filters items using the search text
+    // Search across all table columns
     private void filterItems() {
 
         String text = searchField.getText().trim();
@@ -123,7 +131,6 @@ public class ItemListFrame extends JFrame {
 
         } else {
 
-            // Case-insensitive search across all columns
             sorter.setRowFilter(
                     RowFilter.regexFilter(
                             "(?i)" + Pattern.quote(text)
@@ -132,7 +139,7 @@ public class ItemListFrame extends JFrame {
         }
     }
 
-    // Loads all items into the table
+    // Load items into the table
     private void loadItems() {
 
         tableModel.setRowCount(0);
@@ -150,6 +157,113 @@ public class ItemListFrame extends JFrame {
             };
 
             tableModel.addRow(row);
+        }
+    }
+
+    // Get the ID of the selected item
+    private Integer getSelectedItemId() {
+
+        int selectedRow = itemTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select an item first."
+            );
+
+            return null;
+        }
+
+        // Convert view row to model row because sorting is enabled
+        int modelRow = itemTable.convertRowIndexToModel(selectedRow);
+
+        return Integer.parseInt(
+                tableModel.getValueAt(modelRow, 0).toString()
+        );
+    }
+
+    // Claim a selected Found Item
+    private void claimSelectedItem() {
+
+        Integer id = getSelectedItemId();
+
+        if (id == null) {
+            return;
+        }
+
+        Item item = manager.findItemById(id);
+
+        if (!"FOUND".equalsIgnoreCase(item.getItemType())) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Only Found Items can be claimed."
+            );
+
+            return;
+        }
+
+        if (!"FOUND".equalsIgnoreCase(item.getStatus())) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "This item is not available for claiming."
+            );
+
+            return;
+        }
+
+        manager.claimItem(id);
+
+        // Check whether the claim was successful
+        if ("CLAIMED".equalsIgnoreCase(item.getStatus())) {
+
+            manager.saveAllItems();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Item claimed successfully!"
+            );
+
+            loadItems();
+        }
+    }
+
+    // Mark a claimed item as returned
+    private void returnSelectedItem() {
+
+        Integer id = getSelectedItemId();
+
+        if (id == null) {
+            return;
+        }
+
+        Item item = manager.findItemById(id);
+
+        if (!"CLAIMED".equalsIgnoreCase(item.getStatus())) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Only claimed items can be marked as returned."
+            );
+
+            return;
+        }
+
+        manager.markAsReturned(id);
+
+        // Check whether the return was successful
+        if ("RETURNED".equalsIgnoreCase(item.getStatus())) {
+
+            manager.saveAllItems();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Item returned successfully!"
+            );
+
+            loadItems();
         }
     }
 }
