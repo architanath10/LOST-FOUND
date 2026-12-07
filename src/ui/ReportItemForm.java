@@ -17,6 +17,10 @@ public class ReportItemForm extends JFrame {
     private String itemType;
 
     private JTextField nameField;
+    // Input limits
+    private static final int MAX_NAME = 60;
+    private static final int MAX_LOCATION = 80;
+    private static final int MAX_DESCRIPTION = 300;
     private JComboBox<String> categoryBox;
     private JTextArea descriptionArea;
     private JTextField locationField;

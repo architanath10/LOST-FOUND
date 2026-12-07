@@ -1,6 +1,14 @@
 package model;
 
 public abstract class Item {
+
+    // Status values used across the application
+    public static final String STATUS_LOST = "LOST";
+    public static final String STATUS_FOUND = "FOUND";
+    public static final String STATUS_CLAIMED = "CLAIMED";
+    public static final String STATUS_RETURNED = "RETURNED";
+    public static final String STATUS_RESOLVED = "RESOLVED";
+    
     private int id;
     private String name;
     private String category;
