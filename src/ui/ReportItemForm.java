@@ -89,7 +89,7 @@ public class ReportItemForm extends JFrame {
         descriptionArea.setFont(new Font("Arial", Font.PLAIN, 14));
 
         locationField = new JTextField();
-        dateField = new JTextField();
+        dateField = new JTextField(LocalDate.now().toString());
         contactField = new JTextField();
 
         // Style input fields
@@ -99,6 +99,11 @@ public class ReportItemForm extends JFrame {
         styleTextField(contactField);
 
         categoryBox.setFont(new Font("Arial", Font.PLAIN, 14));
+         nameField.setToolTipText("Example: Black Wallet (max " + MAX_NAME + " characters)");
+        locationField.setToolTipText("Where the item was lost or found (max " + MAX_LOCATION + " characters)");
+        dateField.setToolTipText("Format: YYYY-MM-DD. Future dates are not allowed.");
+        contactField.setToolTipText("Bangladesh mobile number, example: 01712345678");
+        descriptionArea.setToolTipText("Optional, max " + MAX_DESCRIPTION + " characters");
 
         JScrollPane descriptionScroll =
                 new JScrollPane(descriptionArea);
@@ -215,50 +220,117 @@ public class ReportItemForm extends JFrame {
     }
 
     // Saves the reported item
+       // Shows a validation error and puts the cursor in the wrong field
+    private void showValidationError(String message, JComponent field) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                message,
+                "Invalid Input",
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (field != null) {
+            field.requestFocusInWindow();
+        }
+    }
+
+    // Converts a mobile number into the 11-digit format (or returns it unchanged)
+    private String normalizeContact(String contact) {
+
+        String number = contact.replace(" ", "").replace("-", "");
+
+        if (number.startsWith("+88")) {
+            number = number.substring(3);
+        } else if (number.startsWith("88") && number.length() == 13) {
+            number = number.substring(2);
+        }
+
+        return number;
+    }
+
+    // Validates the form and saves the reported item
     private void submitItem() {
 
-        String name = nameField.getText().trim();
+        // Remove extra spaces from the text fields
+        String name = nameField.getText().trim().replaceAll("\\s+", " ");
         String category = (String) categoryBox.getSelectedItem();
         String description = descriptionArea.getText().trim();
-        String location = locationField.getText().trim();
+        String location = locationField.getText().trim().replaceAll("\\s+", " ");
         String date = dateField.getText().trim();
-        String contact = contactField.getText().trim();
+        String contact = normalizeContact(contactField.getText().trim());
 
-        // Check required fields
-        if (name.isEmpty() || location.isEmpty()
-                || date.isEmpty() || contact.isEmpty()) {
+        // Check required fields one by one
+        if (name.isEmpty()) {
+            showValidationError("Please enter the item name.", nameField);
+            return;
+        }
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Please fill in all required fields."
-            );
+        if (name.length() > MAX_NAME) {
+            showValidationError(
+                    "Item name must be at most " + MAX_NAME + " characters.",
+                    nameField);
+            return;
+        }
 
+        if (location.isEmpty()) {
+            showValidationError("Please enter the location.", locationField);
+            return;
+        }
+
+        if (location.length() > MAX_LOCATION) {
+            showValidationError(
+                    "Location must be at most " + MAX_LOCATION + " characters.",
+                    locationField);
+            return;
+        }
+
+        if (description.length() > MAX_DESCRIPTION) {
+            showValidationError(
+                    "Description must be at most " + MAX_DESCRIPTION
+                            + " characters (currently " + description.length() + ").",
+                    descriptionArea);
+            return;
+        }
+
+        if (date.isEmpty()) {
+            showValidationError("Please enter the date (YYYY-MM-DD).", dateField);
             return;
         }
 
         // Validate date
+        LocalDate parsedDate;
+
         try {
 
-            LocalDate.parse(date);
+            parsedDate = LocalDate.parse(date);
 
         } catch (Exception ex) {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Invalid date! Use YYYY-MM-DD format."
-            );
+            showValidationError(
+                    "Invalid date! Use the YYYY-MM-DD format, for example "
+                            + LocalDate.now() + ".",
+                    dateField);
+            return;
+        }
 
+        if (parsedDate.isAfter(LocalDate.now())) {
+            showValidationError(
+                    "The date cannot be in the future.", dateField);
+            return;
+        }
+
+        if (contact.isEmpty()) {
+            showValidationError("Please enter a contact number.", contactField);
             return;
         }
 
         // Validate Bangladesh mobile number
         if (!contact.matches("01[3-9]\\d{8}")) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Invalid mobile number! Enter a valid 11-digit number."
-            );
-
+            showValidationError(
+                    "Invalid mobile number! Enter a valid 11-digit Bangladesh "
+                            + "number, for example 01712345678.",
+                    contactField);
             return;
         }
 
@@ -271,28 +343,54 @@ public class ReportItemForm extends JFrame {
 
             item = new LostItem(
                     id, name, category, description,
-                    location, date, contact, "LOST"
+                    location, parsedDate.toString(), contact, Item.STATUS_LOST
             );
 
         } else {
 
             item = new FoundItem(
                     id, name, category, description,
-                    location, date, contact, "FOUND"
+                    location, parsedDate.toString(), contact, Item.STATUS_FOUND
             );
         }
 
         // Add and save the item
-        manager.addItem(item);
-        manager.saveAllItems();
+        if (!manager.addItem(item)) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "The item could not be added. Please try again.",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+            return;
+        }
+
+        if (!manager.saveAllItems()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "The item was added, but it could not be saved to the file.\n"
+                            + manager.getLastError(),
+                    "Save Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+            dispose();
+            return;
+        }
 
         JOptionPane.showMessageDialog(
                 this,
-                "Item reported successfully!"
+                "Item reported successfully! (ID: " + id + ")",
+                "Success",
+                JOptionPane.INFORMATION_MESSAGE
         );
 
         dispose();
     }
 }
+
 
 

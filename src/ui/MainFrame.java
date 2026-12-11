@@ -4,12 +4,17 @@ package ui;
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
+import model.Item;
 import service.ItemManager;
 
 public class MainFrame extends JFrame {
 
     private ItemManager manager;
+    private ItemListFrame itemListFrame;
+    private JLabel footer;
 
     // Application colors
     private final Color DARK_BLUE = new Color(24, 40, 75);
@@ -97,14 +102,14 @@ public class MainFrame extends JFrame {
                 "View All Items",
                 "Browse reported lost and found belongings.",
                 "View Items",
-                () -> new ItemListFrame(manager).setVisible(true)
+                () -> openItemList(false)
         ));
 
         cardsPanel.add(createFeatureCard(
                 "Search Items",
                 "Search reports by name, location or category.",
                 "Search Now",
-                () -> new ItemListFrame(manager).setVisible(true)
+                () -> openItemList(true)
         ));
 
         content.add(sectionTitle, BorderLayout.NORTH);
@@ -113,9 +118,7 @@ public class MainFrame extends JFrame {
         add(content, BorderLayout.CENTER);
 
         // Footer
-        JLabel footer = new JLabel(
-                "Lost & Found Management System | University Campus"
-        );
+        footer = new JLabel();
 
         footer.setFont(new Font("Arial", Font.PLAIN, 12));
         footer.setForeground(Color.GRAY);
@@ -125,6 +128,65 @@ public class MainFrame extends JFrame {
         );
 
         add(footer, BorderLayout.SOUTH);
+
+        updateFooter();
+
+        // Refresh the footer when this window is used again,
+        // and make sure the data is saved when the application closes
+        addWindowListener(new WindowAdapter() {
+
+            @Override
+            public void windowActivated(WindowEvent e) {
+                updateFooter();
+            }
+
+            @Override
+            public void windowClosing(WindowEvent e) {
+                manager.saveAllItems();
+            }
+        });
+    }
+
+    // Shows the item list window (one window is reused)
+    private void openItemList(boolean focusSearch) {
+
+        if (itemListFrame == null || !itemListFrame.isDisplayable()) {
+
+            itemListFrame = new ItemListFrame(manager);
+            itemListFrame.setVisible(true);
+
+        } else {
+
+            itemListFrame.refresh();
+            itemListFrame.setState(Frame.NORMAL);
+            itemListFrame.toFront();
+        }
+
+        if (focusSearch) {
+            itemListFrame.focusSearch();
+        }
+    }
+
+    // Shows how many items are stored
+    private void updateFooter() {
+
+        int lost = 0;
+        int found = 0;
+
+        for (Item item : manager.getAllItems()) {
+
+            if ("LOST".equals(item.getItemType())) {
+                lost++;
+            } else {
+                found++;
+            }
+        }
+
+        footer.setText(
+                "Lost & Found Management System | University Campus"
+                        + "   |   Reports: " + (lost + found)
+                        + " (Lost: " + lost + ", Found: " + found + ")"
+        );
     }
 
     // Creates a reusable feature card
