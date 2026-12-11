@@ -77,39 +77,40 @@ public class MainFrame extends JFrame {
         );
         sectionTitle.setForeground(TEXT_COLOR);
 
-        // Feature cards
+        // Feature cards: two report cards on top, one wide card below
         JPanel cardsPanel = new JPanel(
-                new GridLayout(2, 2, 20, 20)
+                new GridLayout(2, 1, 20, 20)
         );
 
         cardsPanel.setBackground(BACKGROUND);
 
-        cardsPanel.add(createFeatureCard(
+        JPanel reportRow = new JPanel(
+                new GridLayout(1, 2, 20, 20)
+        );
+
+        reportRow.setBackground(BACKGROUND);
+
+        reportRow.add(createFeatureCard(
                 "Report Lost Item",
                 "Report an item that you have lost on campus.",
                 "Report Lost",
                 () -> new ReportItemForm(manager, "LOST").setVisible(true)
         ));
 
-        cardsPanel.add(createFeatureCard(
+        reportRow.add(createFeatureCard(
                 "Report Found Item",
                 "Report an item that you have found on campus.",
                 "Report Found",
                 () -> new ReportItemForm(manager, "FOUND").setVisible(true)
         ));
 
-        cardsPanel.add(createFeatureCard(
-                "View All Items",
-                "Browse reported lost and found belongings.",
-                "View Items",
-                () -> openItemList(false)
-        ));
+        cardsPanel.add(reportRow);
 
         cardsPanel.add(createFeatureCard(
-                "Search Items",
-                "Search reports by name, location or category.",
-                "Search Now",
-                () -> openItemList(true)
+                "View & Search Items",
+                "Browse and search all reported items.",
+                "View Items",
+                () -> openItemList()
         ));
 
         content.add(sectionTitle, BorderLayout.NORTH);
@@ -146,9 +147,8 @@ public class MainFrame extends JFrame {
             }
         });
     }
-
-    // Shows the item list window (one window is reused)
-    private void openItemList(boolean focusSearch) {
+        // Shows the item list window (one window is reused)
+    private void openItemList() {
 
         if (itemListFrame == null || !itemListFrame.isDisplayable()) {
 
@@ -160,10 +160,6 @@ public class MainFrame extends JFrame {
             itemListFrame.refresh();
             itemListFrame.setState(Frame.NORMAL);
             itemListFrame.toFront();
-        }
-
-        if (focusSearch) {
-            itemListFrame.focusSearch();
         }
     }
 
