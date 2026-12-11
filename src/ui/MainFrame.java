@@ -77,41 +77,60 @@ public class MainFrame extends JFrame {
         );
         sectionTitle.setForeground(TEXT_COLOR);
 
-        // Feature cards: two report cards on top, one wide card below
-        JPanel cardsPanel = new JPanel(
-                new GridLayout(2, 1, 20, 20)
-        );
-
+        // Feature cards: two cards on top, one card of the SAME size centered below.
+        // A 4-column grid is used: each top card spans 2 columns,
+        // and the bottom card spans the 2 middle columns (so it is centered).
+        JPanel cardsPanel = new JPanel(new GridBagLayout());
         cardsPanel.setBackground(BACKGROUND);
 
-        JPanel reportRow = new JPanel(
-                new GridLayout(1, 2, 20, 20)
-        );
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.BOTH;
+        gbc.weightx = 1.0;
+        gbc.weighty = 1.0;
+        gbc.insets = new Insets(10, 10, 10, 10);
 
-        reportRow.setBackground(BACKGROUND);
-
-        reportRow.add(createFeatureCard(
+        // Top-left: Report Lost
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        cardsPanel.add(createFeatureCard(
                 "Report Lost Item",
                 "Report an item that you have lost on campus.",
                 "Report Lost",
                 () -> new ReportItemForm(manager, "LOST").setVisible(true)
-        ));
+        ), gbc);
 
-        reportRow.add(createFeatureCard(
+        // Top-right: Report Found
+        gbc.gridx = 2;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        cardsPanel.add(createFeatureCard(
                 "Report Found Item",
                 "Report an item that you have found on campus.",
                 "Report Found",
                 () -> new ReportItemForm(manager, "FOUND").setVisible(true)
-        ));
+        ), gbc);
 
-        cardsPanel.add(reportRow);
-
+        // Bottom-center: View & Search (same size as the top cards)
+        gbc.gridx = 1;
+        gbc.gridy = 1;
+        gbc.gridwidth = 2;
         cardsPanel.add(createFeatureCard(
                 "View & Search Items",
                 "Browse and search all reported items.",
                 "View Items",
                 () -> openItemList()
-        ));
+        ), gbc);
+
+        // Invisible fillers: force the 4 columns to be exactly equal width
+        gbc.gridy = 2;
+        gbc.gridwidth = 1;
+        gbc.weighty = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        for (int col = 0; col < 4; col++) {
+            gbc.gridx = col;
+            cardsPanel.add(Box.createHorizontalStrut(0), gbc);
+        }
 
         content.add(sectionTitle, BorderLayout.NORTH);
         content.add(cardsPanel, BorderLayout.CENTER);
@@ -196,6 +215,9 @@ public class MainFrame extends JFrame {
         JPanel card = new JPanel(new BorderLayout(10, 15));
 
         card.setBackground(Color.WHITE);
+
+        // Same preferred size for every card
+        card.setPreferredSize(new Dimension(400, 200));
 
         card.setBorder(
                 new CompoundBorder(
